@@ -709,21 +709,13 @@ For each relevant risk you can indicate its probability, impact, preventive meas
 
 **ANSWER**
 
-I identified twelve risks, R-01 to R-12.
+These are the five main risks I identified, with their probability and impact.
 
-R-01 is that a target site changes its HTML and the crawler breaks (high probability, high impact). I keep the crawler logic isolated and readable and avoid fitting it too closely to one layout. If it happens, I adjust the extraction for that site and use the demo portal to check the rest still works. R-02 is that adding a new site is harder than expected, because sites differ in structure, amount of raw text and JSON-LD (high, medium). Using AI extraction instead of hardcoded rules per site helps, and if it happens I tune the prompt and accept that new sites take longer.
-
-R-03 is the OpenAI API becoming unavailable or changing its pricing (low, very high). All AI calls are in two scripts so the provider can be swapped, and going back to pure code parsing is not realistic. R-04 is token usage growing until the cost is not viable (medium, medium). I filter in SQL first, only compare the top 5 candidates and watch tokens per run. If it gets worse I optimise the prompts again, like I already did once, going from 15,000–20,000 tokens down to 2,000–5,000.
-
-For security, R-05 is SQL injection (low, high), prevented with PDO and parameterised queries everywhere, and handled by patching and reviewing every query. R-06 is session hijacking or unauthorised access (low, high), prevented with a session check on every protected page and bcrypt hashing, and handled by invalidating sessions and reviewing the authentication.
-
-R-07 is data loss or hardware failure (low, high), covered by regular pushes to GitHub. R-08 is data growth and corruption (medium, medium). Stored HTML is now 20,000–25,000 characters per page and could reach 100,000 if I widened the crawler, so I keep the scope tight, and if needed I trim stored content and add retention limits. R-09 is missing one of the two deadlines (medium, high). I kept the scope limited and left the front-end until last so the core pipeline worked first. If needed, I cut scope instead of moving the deadline, which is why image matching was left out.
-
-The last three are the usual risks of working with computers. R-10 is electrical risk from badly installed cables (low, high), since a 220 V connection can cause serious injury or fire. I install cables safely and would follow standard electrical safety and first aid. R-11 is ergonomic risk: back pain, eye strain, carpal tunnel and burnout (high, medium). I prevent it with a proper workspace, the screen at the right height and regular breaks, because left untreated it leads to sick leave and lost income. R-12 is the laptop being lost or stolen (low, high), which is covered because the code is on GitHub and can be restored onto new hardware.
-
-The crawler and the parser are the two weakest points, since they are by far the most complex parts, so R-01 and R-02 are the risks most likely to actually happen. R-03 is the opposite: unlikely, but it would break the core feature completely, and nothing in the current design fully protects against it.
-
-Since the project runs locally, firewall configuration and server updates do not really apply yet. If I deployed it, they would become standard, together with automated backups.
+1. **The crawler might break when a site changes its HTML** (high probability, high impact). This is the risk most likely to actually happen, since the crawler and the parser are the most complex parts. I keep the crawler logic isolated and readable, and use AI extraction instead of hardcoded rules per site. If it happens, I adjust the extraction for that site and use the demo portal to check the rest still works.
+2. **Dependence on the OpenAI API** (low probability, very high impact). If the API became unavailable or too expensive, the core feature would break, and nothing in the current design fully protects against that. All AI calls are kept in two scripts so the provider can be swapped, and I keep costs down by filtering in SQL first and only comparing the top 5 candidates. This will get less likely in the future, when it is possible to have the ai running locally.
+3. **Security problems** (low probability, high impact). SQL injection is prevented with PDO and parameterised queries everywhere, and unauthorised access with a session check on every protected page and bcrypt password hashing.
+4. **Data loss, hardware failure or a stolen laptop** (low probability, high impact). Regular pushes to GitHub mean the code always exists in at least two places and can be restored onto new hardware.
+5. **Health risks from working at a computer** (high probability, medium impact). Back pain, eye strain and burnout are prevented with a proper workspace, the screen at the right height and regular breaks.
 
 ## 4.6. Allocation of material and human resources according to execution timing
 
@@ -739,7 +731,7 @@ In a professional setting, the analysis and data design in the first two weeks w
 
 The comparison logic (weeks 5–7) would be a backend developer using PHP, MySQL and the OpenAI API. The demo portal and test data, around week 6, would be done by a QA / tester using HTML and the seeding script. The front-end and admin panel (weeks 7–10) would be a frontend developer working in HTML, CSS and JS on local Apache. After 27 February, refinement and optimisation would need a backend developer and a data engineer working on the whole stack. Documentation and delivery up to 25 March would be a technical writer and the Product Owner, using the documentation tools and GitHub, and legal and compliance would be an outsourced legal adviser working from GDPR and LSSI throughout.
 
-In reality I did all of these roles myself. It is still useful to split it up like this, because it shows where the work actually piles up. The data engineer role covers almost the entire project and owns the two most fragile parts, while the frontend work is squeezed into the last quarter. So in a real team that is where I would put the people, and if the company grew, the second hire should be another data engineer rather than a frontend developer.
+In reality I did all of these roles myself and jumped between different things within the timeline. It is still useful to split it up like this, because it shows where the work actually piles up. The data engineer role covers almost the entire project and owns the two most fragile parts, while the frontend work is squeezed into the last quarter. So in a real team that is where I would put the people, and if the company grew, the second hire should be another data engineer rather than a frontend developer.
 
 I have not estimated the total hours. The work was done in two separate periods with a long break in between, so a number based on hours per day would not mean much. What matters for the plan is that the first version took about two and a half months, and that I have spent the second year improving it.
 
